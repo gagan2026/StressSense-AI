@@ -1,0 +1,5 @@
+{
+  "name": "StressSense AI: Multi-Model Monitoring",
+  "description": "Comprehensive stress analysis dashboard combining physiological data, facial emotion detection, and user self-reports.",
+  "requestFramePermissions": ["camera"]
+}
