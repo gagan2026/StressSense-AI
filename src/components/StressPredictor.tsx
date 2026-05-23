@@ -42,13 +42,17 @@ export const StressPredictor: React.FC = () => {
 
     try {
       const apiKey = process.env.GEMINI_API_KEY;
-      if (!apiKey) throw new Error("GEMINI_API_KEY not found in environment.");
+      if (!apiKey) {
+        setErrorMessage("GEMINI_API_KEY is missing! Set it in .env.local and restart the server.");
+        setIsAnalyzing(false);
+        return;
+      }
 
       const ai = new GoogleGenAI({ apiKey });
       const base64Data = screenshot.split(',')[1];
 
       const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
+        model: "gemini-2.5-flash",
         contents: [
           {
             parts: [
@@ -69,9 +73,9 @@ export const StressPredictor: React.FC = () => {
       const emotionKey = response.text?.trim().toLowerCase() || 'neutral';
       const result = EMOTION_MAP[emotionKey] || EMOTION_MAP.neutral;
       setDetectedEmotion(result);
-    } catch (err) {
+    } catch (err: any) {
       console.error("AI Analysis Error:", err);
-      setErrorMessage("AI Analysis failed. Reverting to fallback sensor fusion.");
+      setErrorMessage(err.message || "AI Analysis failed. Reverting to fallback sensor fusion.");
       // Fallback: stay on current or neutral
     } finally {
       setIsAnalyzing(false);
@@ -190,6 +194,7 @@ export const StressPredictor: React.FC = () => {
            
            <div className="relative aspect-video rounded-2xl bg-slate-950 overflow-hidden group shadow-inner border border-slate-800">
               {isCameraOn ? (
+                // @ts-ignore - react-webcam types are not fully compatible with React 19
                 <Webcam
                   aspectRatio={16/9}
                   audio={false}
